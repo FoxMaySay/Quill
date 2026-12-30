@@ -1,19 +1,19 @@
 /**
  * Legacy localStorage chat history and AI skill list (read-only backups) plus small UI preferences.
  *
- * History now lives in the main-process SQLite store; the old `lamp:script-chat:v1:*` payload and
- * `lamp:ai-skills:v1` list are only parsed once so they can be imported, then left untouched.
+ * History now lives in the main-process SQLite store; the old `quill:script-chat:v1:*` payload and
+ * `quill:ai-skills:v1` list are only parsed once so they can be imported, then left untouched.
  * Active conversation selection stays in localStorage because it is pure UI state.
  */
 
 import type { AiLegacySkillInput, ScriptAiMessageStatus, ScriptAiProposalMode, ScriptAiProposalStatus, ScriptAiRole, ScriptBlock } from '@shared/types'
 import { isScriptBlockType, isShotType, SCRIPT_SCENE_BLOCK_MAX_COUNT } from '@shared/types'
 
-const LEGACY_KEY_PREFIX = 'lamp:script-chat:v1:'
-const LEGACY_MIGRATED_PREFIX = 'lamp:script-chat:v1-migrated:'
-const LEGACY_AI_SKILLS_KEY = 'lamp:ai-skills:v1'
-const LEGACY_AI_SKILLS_MIGRATED_KEY = 'lamp:ai-skills:v1-migrated'
-const ACTIVE_CONVERSATION_PREFIX = 'lamp:script-ai-active:v1:'
+const LEGACY_KEY_PREFIX = 'quill:script-chat:v1:'
+const LEGACY_MIGRATED_PREFIX = 'quill:script-chat:v1-migrated:'
+const LEGACY_AI_SKILLS_KEY = 'quill:ai-skills:v1'
+const LEGACY_AI_SKILLS_MIGRATED_KEY = 'quill:ai-skills:v1-migrated'
+const ACTIVE_CONVERSATION_PREFIX = 'quill:script-ai-active:v1:'
 const STORE_VERSION = 1
 const MAX_LEGACY_AI_SKILLS = 64
 

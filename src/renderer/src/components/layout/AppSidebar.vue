@@ -4,7 +4,7 @@
  */
 
 import type { Component } from 'vue'
-import lampLogo from '@renderer/assets/lamp-logo.png'
+import quillLogo from '@renderer/assets/quill-logo.png'
 import { Aperture, LayoutGrid, Lightbulb, Settings2, Sparkles } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
@@ -34,7 +34,7 @@ const navActiveClass = 'bg-accent-soft text-accent-soft-foreground hover:bg-acce
 <template>
   <aside class="flex w-58 shrink-0 flex-col border-r border-line bg-surface px-3 py-4">
     <div class="drag-region flex items-center gap-2.5 px-1.5 pb-5">
-      <img :src="lampLogo" alt="" class="size-8 shrink-0 object-contain">
+      <img :src="quillLogo" alt="" class="size-8 shrink-0 object-contain">
       <div class="leading-tight">
         <p class="text-[13.5px] font-semibold tracking-wide text-ink">
           {{ t('app.name') }}

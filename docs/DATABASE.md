@@ -1,6 +1,6 @@
 # 数据库架构
 
-> 本文描述 lamp 本地持久化层（SQLite）的存储位置、连接配置、表结构、字段属性、索引及读写策略。实现代码见 `src/main/data/migrations/`（按领域分类）与 `src/main/data/store.ts`。
+> 本文描述 Quill 本地持久化层（SQLite）的存储位置、连接配置、表结构、字段属性、索引及读写策略。实现代码见 `src/main/data/migrations/`（按领域分类）与 `src/main/data/store.ts`。
 
 ## 1. 总体设计
 
@@ -8,33 +8,34 @@
 | --- | --- |
 | 存储引擎 | SQLite，通过 Electron 内置 Node 24 的原生模块 `node:sqlite`（`DatabaseSync`）访问 |
 | 原生依赖 | 无。不引入 `better-sqlite3` 等需按平台重编译的第三方原生模块，macOS 与 Windows 使用同一份代码与构建产物 |
-| 数据库文件 | `app.getPath('userData')/lamp.db` |
+| 数据库文件 | `app.getPath('userData')/quill.db` |
 | Schema 版本 | `PRAGMA user_version = 10`（常量 `SCHEMA_VERSION`）；高版本数据库拒绝打开，低版本在原地升级后写回版本号 |
 | 访问边界 | 仅主进程访问数据库；渲染进程通过 `window.api` / IPC 获取 DTO，不直接接触数据库或文件 |
-| 数据模型 | 16 张表：`scripts` 为剧本聚合根，7 张剧本子表通过 `script_id` 外键归属剧本（`script_storyboards`、`script_ai_edits` 额外通过 `scene_id` 归属场次；`script_character_relations` 同时通过两个角色外键归属人物）；`script_ai_conversations` 归属剧本，`script_ai_messages` / `script_ai_runs` / `script_ai_compactions` 归属会话；`notes` 为独立的灵感便签；`app_profile`、`skills`、`app_preferences` 为单用户本机设置数据，不归属剧本 |
+| 数据模型 | 17 张表：`scripts` 为剧本聚合根，`script_outlines`、`script_worldviews`、`script_locations`、`script_scenes`、`script_characters`、`script_character_relations`、`script_storyboards`、`script_ai_edits` 通过 `script_id` 外键归属剧本（`script_storyboards`、`script_ai_edits` 额外通过 `scene_id` 归属场次；`script_character_relations` 同时通过两个角色外键归属人物）；`script_ai_conversations` 归属剧本，`script_ai_messages` / `script_ai_runs` / `script_ai_compactions` 归属会话；`notes` 为独立的灵感便签；`app_profile`、`skills`、`app_preferences` 为单用户本机设置数据，不归属剧本 |
 
 ### 1.1 文件位置（跨平台）
 
-数据库路径统一由 `app.getPath('userData')` 拼接 `lamp.db`，不使用硬编码路径分隔符；Windows 与 macOS 的差异仅由 Electron 解析：
+数据库路径统一由 `app.getPath('userData')` 拼接 `quill.db`，不使用硬编码路径分隔符；Windows 与 macOS 的差异仅由 Electron 解析：
 
 | 系统 | 数据库文件 |
 | --- | --- |
-| macOS | `~/Library/Application Support/lamp/lamp.db` |
-| Windows | `%APPDATA%\lamp\lamp.db`（即 `C:\Users\<用户名>\AppData\Roaming\lamp\lamp.db`） |
-| Linux | `~/.config/lamp/lamp.db` |
+| macOS | `~/Library/Application Support/quill/quill.db` |
+| Windows | `%APPDATA%\quill\quill.db`（即 `C:\Users\<用户名>\AppData\Roaming\quill\quill.db`） |
+| Linux | `~/.config/quill/quill.db` |
 
-数据库运行在 WAL 模式下，运行期间同目录会出现 `lamp.db-wal`、`lamp.db-shm` 两个伴随文件，正常退出时执行 `PRAGMA wal_checkpoint(TRUNCATE)` 并关闭连接。
+数据库运行在 WAL 模式下，运行期间同目录会出现 `quill.db-wal`、`quill.db-shm` 两个伴随文件，正常退出时执行 `PRAGMA wal_checkpoint(TRUNCATE)` 并关闭连接。
 
 ### 1.2 实体关系
 
 ```text
 scripts (1)
   ├── (0..1) script_outlines       [script_id PK, FK → scripts.id ON DELETE CASCADE]
+  ├── (0..1) script_worldviews     [script_id PK, FK → scripts.id ON DELETE CASCADE]
+  ├── (0..n) script_locations      [script_id FK → scripts.id ON DELETE CASCADE]
   ├── (0..n) script_scenes         [script_id FK → scripts.id ON DELETE CASCADE]
   │             └── (0..n) script_storyboards [scene_id FK → script_scenes.id ON DELETE CASCADE]
   ├── (0..n) script_characters     [script_id FK → scripts.id ON DELETE CASCADE]
   │             └── (0..n) script_character_relations [from/to_character_id FK → script_characters.id ON DELETE CASCADE]
-  ├── (0..n) script_props          [script_id FK → scripts.id ON DELETE CASCADE]
   └── (0..n) script_ai_conversations [script_id FK → scripts.id ON DELETE CASCADE]
                 ├── (0..n) script_ai_messages   [conversation_id FK → script_ai_conversations.id ON DELETE CASCADE]
                 ├── (0..n) script_ai_runs       [conversation_id FK → script_ai_conversations.id ON DELETE CASCADE]
@@ -91,7 +92,37 @@ scripts (1)
 
 索引：主键 `script_id`。
 
-### 2.3 `script_scenes`（场次）
+### 2.3 `script_worldviews`（世界观）
+
+剧本与世界观 1:1；仅在首次保存世界观后存在记录，无记录等价于空世界观。
+
+| 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `script_id` | TEXT | 否 | — | `PRIMARY KEY`，`REFERENCES scripts(id) ON DELETE CASCADE` | 所属剧本 ID |
+| `content` | TEXT | 否 | `''` | `NOT NULL` | 世界观 Markdown 原文，应用层上限 100000 字符（`SCRIPT_WORLDVIEW_MAX_LENGTH`） |
+| `content_chars` | INTEGER | 否 | `0` | `NOT NULL`，`CHECK (content_chars >= 0)` | 世界观字数（与正文同一计数规则） |
+| `updated_at` | TEXT | 否 | — | `NOT NULL` | 最近保存时间（ISO-8601） |
+
+索引：主键 `script_id`。
+
+### 2.4 `script_locations`（地点）
+
+地点卡片由场次标题中的地点自动生成，名称不再出现在任何场次时自动移除；名称本身不单独维护，只有描述可编辑。
+
+| 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `id` | TEXT | 否 | — | `PRIMARY KEY` | 地点 ID（UUIDv7） |
+| `script_id` | TEXT | 否 | — | `NOT NULL`，`REFERENCES scripts(id) ON DELETE CASCADE` | 所属剧本 ID |
+| `name` | TEXT | 否 | — | `NOT NULL` | 地点名，取自场次标题地点，上限 80 字符（`SCRIPT_SCENE_LOCATION_MAX_LENGTH`） |
+| `description` | TEXT | 否 | `''` | `NOT NULL` | 地点描述，可为空，应用层上限 2000 字符（`SCRIPT_DESCRIPTION_MAX_LENGTH`） |
+| `created_at` | TEXT | 否 | — | `NOT NULL` | 创建时间（ISO-8601） |
+| `updated_at` | TEXT | 否 | — | `NOT NULL` | 最近更新时间（ISO-8601） |
+
+索引：
+
+- `idx_script_locations_script (script_id)`：按剧本读取地点。
+
+### 2.5 `script_scenes`（场次）
 
 | 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
 | --- | --- | --- | --- | --- | --- |
@@ -100,7 +131,7 @@ scripts (1)
 | `title` | TEXT | 否 | — | `NOT NULL` | 场次标题，应用层上限 80 字符（`SCRIPT_SCENE_TITLE_MAX_LENGTH`），单行必填 |
 | `location` | TEXT | 否 | `''` | `NOT NULL` | 场景地点，可为空，应用层上限 80 字符（`SCRIPT_SCENE_LOCATION_MAX_LENGTH`） |
 | `sort_order` | INTEGER | 否 | `0` | `NOT NULL`，`CHECK (sort_order >= 0)` | 场次在剧本内的排序序号，从 0 起连续整数 |
-| `blocks_json` | TEXT | 否 | `'[]'` | `NOT NULL` | 正文块数组的 JSON 文本，结构见 2.7 |
+| `blocks_json` | TEXT | 否 | `'[]'` | `NOT NULL` | 正文块数组的 JSON 文本，结构见 2.8 |
 | `content` | TEXT | 否 | `''` | `NOT NULL` | 正文纯文本（由正文块序列化得到，用于兼容/导出），应用层上限 200000 字符（`SCRIPT_SCENE_CONTENT_MAX_LENGTH`） |
 | `content_chars` | INTEGER | 否 | `0` | `NOT NULL`，`CHECK (content_chars >= 0)` | 正文字数（仅统计正文块文本） |
 | `created_at` | TEXT | 否 | — | `NOT NULL` | 创建时间（ISO-8601） |
@@ -110,7 +141,7 @@ scripts (1)
 
 - `idx_script_scenes_script_order (script_id, sort_order)`：按剧本读取场次并按排序输出。
 
-### 2.4 `script_characters`（人物卡片）
+### 2.6 `script_characters`（人物卡片）
 
 | 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
 | --- | --- | --- | --- | --- | --- |
@@ -127,7 +158,7 @@ scripts (1)
 
 - `idx_script_characters_script (script_id)`：按剧本读取人物。
 
-#### 2.4.1 `script_character_relations`（人物关系）
+#### 2.6.1 `script_character_relations`（人物关系）
 
 人物关系是有向边：`from_character_id → to_character_id` 表示前者对后者的关系（例如 A → B「母亲」）。反向关系单独存一条，不做自动推断。删除角色时业务层显式删除相关关系，数据库外键同时提供级联删除。
 
@@ -147,24 +178,7 @@ scripts (1)
 - `CHECK (from_character_id <> to_character_id)`：角色不能与自己建立关系。
 - `idx_script_character_relations_script (script_id)`：按剧本读取关系。
 
-### 2.5 `script_props`（道具）
-
-当前版本没有道具编辑入口，表结构保留以支撑后续功能。
-
-| 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
-| --- | --- | --- | --- | --- | --- |
-| `id` | TEXT | 否 | — | `PRIMARY KEY` | 道具 ID（UUIDv7） |
-| `script_id` | TEXT | 否 | — | `NOT NULL`，`REFERENCES scripts(id) ON DELETE CASCADE` | 所属剧本 ID |
-| `name` | TEXT | 否 | — | `NOT NULL` | 道具名，应用层上限 40 字符 |
-| `description` | TEXT | 否 | `''` | `NOT NULL` | 道具描述，应用层上限 2000 字符 |
-| `created_at` | TEXT | 否 | — | `NOT NULL` | 创建时间（ISO-8601） |
-| `updated_at` | TEXT | 否 | — | `NOT NULL` | 最近更新时间（ISO-8601） |
-
-索引：
-
-- `idx_script_props_script (script_id)`：按剧本读取道具。
-
-### 2.6 `script_storyboards`（分镜镜头）
+### 2.7 `script_storyboards`（分镜镜头）
 
 镜头归属场次（因此间接归属剧本）；删除场次时同时删除其分镜。
 
@@ -184,7 +198,7 @@ scripts (1)
 - `idx_script_storyboards_script_scene_order (script_id, scene_id, sort_order)`：按剧本/场次顺序读取镜头。
 - `idx_script_storyboards_scene (scene_id)`：支撑按场次级联删除与按场次查询。
 
-### 2.7 `blocks_json` 结构
+### 2.8 `blocks_json` 结构
 
 `script_scenes.blocks_json` 保存 `ScriptBlock[]` 的 JSON 数组文本：
 
@@ -200,7 +214,7 @@ scripts (1)
 
 单场最多 2000 个块（`SCRIPT_SCENE_BLOCK_MAX_COUNT`）。
 
-### 2.8 `app_profile`（本机创作者资料）
+### 2.9 `app_profile`（本机创作者资料）
 
 单行表（`id = 1`），无记录等价于默认空资料；头像为渲染层裁剪后的 `image/jpeg` Data URL（上限 400000 字符）。
 
@@ -213,7 +227,7 @@ scripts (1)
 | `avatar` | TEXT | 否 | `''` | `NOT NULL` | 头像 Data URL，空串表示无头像 |
 | `updated_at` | TEXT | 是 | `NULL` | — | 最近保存时间（ISO-8601） |
 
-### 2.9 `skills`（统一技能库：写作技能 + AI 对话技能）
+### 2.10 `skills`（统一技能库：写作技能 + AI 对话技能）
 
 | 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
 | --- | --- | --- | --- | --- | --- |
@@ -235,20 +249,20 @@ scripts (1)
 | `invocation` | TEXT | 否 | `'both'` | `CHECK (invocation IN ('user', 'model', 'both'))` | 触发方式：用户 / 模型 / 两者；`user` 强制不暴露，`model` 强制暴露 |
 | `scope` | TEXT | 否 | `'global'` | `NOT NULL` | 技能适用范围预留列 |
 
-首次打开空库时由 `CORE_SKILL_SEEDS` 写入两条核心技能，并在 `app_preferences` 记录 `store.coreSkillsSeeded = 1`。首次加载时还会按当前界面语言由 `getDefaultAiSkillSeeds` 写入 4 条默认 AI 技能（`id` 前缀 `ai-default:`，置顶、暴露、`invocation='both'`），记录 `skills.aiDefaultsSeeded = 1`；旧版 `lamp:ai-skills:v1` 中的用户自建技能由渲染层经 `skills:import-ai-legacy` 一次性导入（按名称与句柄去重后跳过冲突项），导入后原 localStorage 保留为只读备份。核心技能与内置目录安装技能的 `handle` 取 `catalogId`，自定义技能缺省时由名称生成唯一句柄。
+首次打开空库时由 `CORE_SKILL_SEEDS` 写入两条核心技能，并在 `app_preferences` 记录 `store.coreSkillsSeeded = 1`。首次加载时还会按当前界面语言由 `getDefaultAiSkillSeeds` 写入 4 条默认 AI 技能（`id` 前缀 `ai-default:`，置顶、暴露、`invocation='both'`），记录 `skills.aiDefaultsSeeded = 1`；旧版 `quill:ai-skills:v1` 中的用户自建技能由渲染层经 `skills:import-ai-legacy` 一次性导入（按名称与句柄去重后跳过冲突项），导入后原 localStorage 保留为只读备份。核心技能与内置目录安装技能的 `handle` 取 `catalogId`，自定义技能缺省时由名称生成唯一句柄。
 
-### 2.10 `app_preferences`（主进程偏好）
+### 2.11 `app_preferences`（主进程偏好）
 
 | 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `key` | TEXT | 否 | — | `PRIMARY KEY` | 键名，如 `updates.autoCheck`、`updates.lastCheckedAt` |
 | `value` | TEXT | 否 | — | `NOT NULL` | 字符串值（布尔存 `'true'` / `'false'`） |
 
-主题、界面语言、工作台视图等纯渲染层偏好仍保存在 `localStorage` 的 `lamp:` 前缀键中。
+主题、界面语言、工作台视图等纯渲染层偏好仍保存在 `localStorage` 的 `quill:` 前缀键中。
 
 AI 相关偏好键：`ai.provider` / `ai.baseUrl` / `ai.apiKey` / `ai.model` 存接口配置；`ai.contextWindow` / `ai.maxOutputTokens` / `ai.autoCompact` / `ai.compactKeepTokens` / `ai.compactThreshold` 存上下文窗口与压缩设置（未写入时按模型名保守默认）；`ai.maxRetries` 存自动重试次数；`ai.tokenCalibration` 存 `{model, ratio}` 形式的最近估算校准系数；`ai.scriptInstruction.<scriptId>` 存剧本级写作指令；`ai.sceneDigest.<sceneId>` 存长场次摘要 `{revision, text, createdAt}`，仅当场次修订仍匹配时生效。
 
-### 2.11 `script_ai_edits`（AI 改稿提案）
+### 2.12 `script_ai_edits`（AI 改稿提案）
 
 AI 助手生成的剧本块提案。`pending` 记录携带生成时的场景修订指纹；应用时重新校验指纹后才写入场景，并保留写入前的块用于撤销。块内容始终从记录读取，渲染层只传 `editId`。
 
@@ -262,7 +276,7 @@ AI 助手生成的剧本块提案。`pending` 记录携带生成时的场景修�
 | `base_revision` | TEXT | 否 | — | `NOT NULL` | 生成时的场景块修订指纹 |
 | `message_id` | TEXT | 是 | `NULL` | `REFERENCES script_ai_messages(id) ON DELETE SET NULL` | 产生该提案的助手消息 ID（v5 新增，可反查提案状态） |
 | `target_block_ids_json` | TEXT | 否 | `'[]'` | `NOT NULL` | `replace` 模式下的目标块 ID 数组 JSON |
-| `blocks_json` | TEXT | 否 | `'[]'` | `NOT NULL` | 提案块数组 JSON，结构同 2.7 |
+| `blocks_json` | TEXT | 否 | `'[]'` | `NOT NULL` | 提案块数组 JSON，结构同 2.8 |
 | `before_blocks_json` | TEXT | 否 | `'[]'` | `NOT NULL` | 应用前被替换的块 JSON，用于撤销 |
 | `before_revision` | TEXT | 否 | `''` | `NOT NULL` | 应用前场景修订指纹 |
 | `after_revision` | TEXT | 否 | `''` | `NOT NULL` | 应用后场景修订指纹，撤销时用于校验 |
@@ -275,7 +289,7 @@ AI 助手生成的剧本块提案。`pending` 记录携带生成时的场景修�
 - `idx_script_ai_edits_script (script_id)`：按剧本读取提案记录；内存中仅保留最近 200 条。
 - `idx_script_ai_edits_message (message_id)`：按助手消息反查提案。
 
-### 2.12 `script_ai_conversations`（AI 对话）
+### 2.13 `script_ai_conversations`（AI 对话）
 
 | 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
 | --- | --- | --- | --- | --- | --- |
@@ -289,7 +303,7 @@ AI 助手生成的剧本块提案。`pending` 记录携带生成时的场景修�
 
 - `idx_script_ai_conversations_script (script_id, updated_at)`：按剧本读取对话并按更新时间倒序。
 
-### 2.13 `script_ai_messages`（AI 对话消息）
+### 2.14 `script_ai_messages`（AI 对话消息）
 
 | 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
 | --- | --- | --- | --- | --- | --- |
@@ -310,7 +324,7 @@ AI 助手生成的剧本块提案。`pending` 记录携带生成时的场景修�
 
 - `idx_script_ai_messages_conversation (conversation_id, created_at, id)`：按对话顺序读取消息。
 
-### 2.14 `script_ai_runs`（AI 运行记录）
+### 2.15 `script_ai_runs`（AI 运行记录）
 
 | 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
 | --- | --- | --- | --- | --- | --- |
@@ -328,7 +342,7 @@ AI 助手生成的剧本块提案。`pending` 记录携带生成时的场景修�
 - `idx_script_ai_runs_conversation (conversation_id, started_at)`：按对话读取运行。
 - `idx_script_ai_runs_message (assistant_message_id)`：按助手消息读取最近一次运行。
 
-### 2.15 `script_ai_compactions`（上下文压缩检查点）
+### 2.16 `script_ai_compactions`（上下文压缩检查点）
 
 | 字段 | 类型 | 可空 | 默认值 | 约束 | 说明 |
 | --- | --- | --- | --- | --- | --- |
@@ -347,7 +361,7 @@ AI 助手生成的剧本块提案。`pending` 记录携带生成时的场景修�
 
 说明：同一对话可有多条检查点，按 `created_at` 升序取最新一条作为当前生效检查点；再次压缩为增量更新，请求中带上上一份摘要与检查点之后的新消息。原始消息不删除，仅在被摘要覆盖后不再发给模型；渲染层按 `through_message_id` 在对应消息后插入可展开的压缩分隔线。`summary` 或 `instructions` 为空字符串以外的特殊语义由应用层处理（`/compact` 的附加要求存入 `instructions`）。检查点生效后，被摘要范围内作者挂载的技能正文与模型加载过的技能句柄会在构建上下文时按单技能/总量预算重新注入。
 
-### 2.16 `notes`（灵感便签）
+### 2.17 `notes`（灵感便签）
 
 独立于剧本的便签表，按 `pinned` 倒序、`created_at` 倒序读取（置顶在前，其余最新在前）。
 
@@ -360,7 +374,7 @@ AI 助手生成的剧本块提案。`pending` 记录携带生成时的场景修�
 | `created_at` | TEXT | 否 | — | `NOT NULL` | 创建时间（ISO-8601） |
 | `updated_at` | TEXT | 否 | — | `NOT NULL` | 最近更新时间（ISO-8601） |
 
-索引：主键 `id`。列数偏好（2/3/4 列）属于纯渲染层偏好，保存在 `localStorage` 的 `lamp:inspiration-columns`。
+索引：主键 `id`。列数偏好（2/3/4 列）属于纯渲染层偏好，保存在 `localStorage` 的 `quill:inspiration-columns`。
 
 ## 3. 枚举与取值
 
@@ -393,6 +407,23 @@ CREATE TABLE IF NOT EXISTS script_outlines (
   content_chars INTEGER NOT NULL DEFAULT 0 CHECK (content_chars >= 0),
   updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS script_worldviews (
+  script_id TEXT PRIMARY KEY NOT NULL REFERENCES scripts(id) ON DELETE CASCADE,
+  content TEXT NOT NULL DEFAULT '',
+  content_chars INTEGER NOT NULL DEFAULT 0 CHECK (content_chars >= 0),
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS script_locations (
+  id TEXT PRIMARY KEY NOT NULL,
+  script_id TEXT NOT NULL REFERENCES scripts(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_script_locations_script ON script_locations(script_id);
 
 CREATE TABLE IF NOT EXISTS script_scenes (
   id TEXT PRIMARY KEY NOT NULL,
@@ -432,16 +463,6 @@ CREATE TABLE IF NOT EXISTS script_character_relations (
   CHECK (from_character_id <> to_character_id)
 );
 CREATE INDEX IF NOT EXISTS idx_script_character_relations_script ON script_character_relations(script_id);
-
-CREATE TABLE IF NOT EXISTS script_props (
-  id TEXT PRIMARY KEY NOT NULL,
-  script_id TEXT NOT NULL REFERENCES scripts(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_script_props_script ON script_props(script_id);
 
 CREATE TABLE IF NOT EXISTS script_storyboards (
   id TEXT PRIMARY KEY NOT NULL,
@@ -578,7 +599,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_handle
 
 | 文件 | 分类 | 内容 |
 | --- | --- | --- |
-| `script.ts` | 剧本域 | `scripts`、`script_outlines`、`script_scenes`、`script_props`、`script_storyboards` 及索引 |
+| `script.ts` | 剧本域 | `scripts`、`script_outlines`、`script_worldviews`、`script_locations`、`script_scenes`、`script_storyboards` 及索引 |
 | `characters.ts` | 人物域 | `script_characters`、`script_character_relations` 及索引 |
 | `ai.ts` | AI 域 | `script_ai_conversations`、`script_ai_messages`、`script_ai_runs`、`script_ai_compactions`、`script_ai_edits` 及索引 |
 | `skills.ts` | 技能库 | `skills` 及句柄唯一索引 |
@@ -591,15 +612,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_handle
 
 ### 4.1 加载
 
-- 首次访问时打开数据库、应用 Schema，然后把剧本域与设置域的表读入内存聚合对象（`StoreFile`，即一个剧本及其场次/人物/道具/分镜/大纲的嵌套结构，外加资料、偏好、技能与 AI 改稿记录），本次进程内复用。若 `skills` 为空且未写入种子标记，会补写核心技能；若存在缺失句柄的技能则按名称/目录 id 生成唯一句柄，并按 `skills.aiDefaultsSeeded` 补写当前语言的默认 AI 技能。
+- 首次访问时打开数据库、应用 Schema，然后把剧本域与设置域的表读入内存聚合对象（`StoreFile`，即一个剧本及其场次/人物/地点/分镜/大纲/世界观的嵌套结构，外加资料、偏好、技能与 AI 改稿记录），本次进程内复用。若 `skills` 为空且未写入种子标记，会补写核心技能；若存在缺失句柄的技能则按名称/目录 id 生成唯一句柄，并按 `skills.aiDefaultsSeeded` 补写当前语言的默认 AI 技能。
 - AI 会话表（`script_ai_conversations`、`script_ai_messages`、`script_ai_runs`、`script_ai_compactions`）**不进入** `StoreFile`：由 `AiSessionStore` 复用同一 `DatabaseSync` 连接按需读写，避免每次流式落盘重写整个剧本图，也避免剧本保存把会话数据清掉。
-- 场次按 `(sort_order, id)`、人物/道具/人物关系按 `(created_at, id)`、分镜按 `(sort_order, id)` 顺序还原。
+- 场次按 `(sort_order, id)`、人物/地点/人物关系按 `(created_at, id)`、分镜按 `(sort_order, id)` 顺序还原。
 - `blocks_json` 解析失败时按空数组处理，不阻断启动。
 
 ### 4.2 写入
 
 - 所有领域服务通过 `LocalStore.update(state => ...)` 在内存聚合对象上做变更，领域校验在变更前完成；校验失败不落库，并把内存恢复为调用前快照。
-- 变更完成后在**单个 `BEGIN IMMEDIATE ... COMMIT` 事务**内，把内存聚合对象整体写回：先清空图内子表与设置表，再按外键顺序重新插入（`scripts` → `script_outlines` / `script_scenes` / `script_characters` / `script_character_relations` / `script_props` / `script_storyboards`，以及 `script_ai_edits` / `app_preferences` / `app_profile` / `skills`）。`scripts` 采用 `INSERT ... ON CONFLICT(id) DO UPDATE` 就地更新，并只删除不在内存中的剧本行，避免 `ON DELETE CASCADE` 误删会话表。
+- 变更完成后在**单个 `BEGIN IMMEDIATE ... COMMIT` 事务**内，把内存聚合对象整体写回：先清空图内子表与设置表，再按外键顺序重新插入（`scripts` → `script_outlines` / `script_worldviews` / `script_locations` / `script_scenes` / `script_characters` / `script_character_relations` / `script_storyboards`，以及 `script_ai_edits` / `app_preferences` / `app_profile` / `skills`）。`scripts` 采用 `INSERT ... ON CONFLICT(id) DO UPDATE` 就地更新，并只删除不在内存中的剧本行，避免 `ON DELETE CASCADE` 误删会话表。
 - AI 会话表不参与上述图重写：`AiSessionStore` 用预编译语句对 `script_ai_messages` / `script_ai_runs` / `script_ai_conversations` 做增量 `INSERT` / `UPDATE`。流式回复按约 400ms 或每 512 字符节流写 `content`，状态变化、结束、出错、停止与 `before-quit` 时强制落盘。
 - `script_ai_edits.message_id` 的绑定与解绑（旧会话导入、重新生成、删除对话）统一走 `store.update` 更新内存 `aiEdits`，避免整图重写把旧关联写回数据库。
 - 应用启动时把数据库中仍为 `streaming` 的消息置为 `interrupted`、仍为 `running` 的运行置为 `interrupted`，保留最后一次已落盘的部分内容。
@@ -609,7 +630,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_handle
 ### 4.3 删除级联
 
 - 回收站：删除剧本改为软删除，仅写入 `scripts.deleted_at`；回收站中的剧本对常规业务不可见，可还原（清空 `deleted_at`）或彻底删除。进入回收站满 30 天的剧本在应用启动与读取剧本列表时自动硬删除（`purgeExpiredTrash`）。
-- 删除剧本（彻底删除或 30 天到期自动清理）：`scripts` 删除后由外键级联删除其大纲、场次、人物、道具、分镜、AI 改稿记录以及 AI 对话、消息、运行与压缩检查点；业务层同时清理内存中的 `aiEdits`。
+- 删除剧本（彻底删除或 30 天到期自动清理）：`scripts` 删除后由外键级联删除其大纲、世界观、地点、场次、人物、分镜、AI 改稿记录以及 AI 对话、消息、运行与压缩检查点；业务层同时清理内存中的 `aiEdits`。
 - 删除场次：业务层显式删除该场次分镜与 AI 改稿记录，同时数据库 `scene_id` 外键也会级联删除对应 `script_storyboards` / `script_ai_edits` 行（双保险）。
 - 删除对话：`script_ai_conversations` 删除后由外键级联删除其消息、运行与压缩检查点，`script_ai_edits.message_id` 由 `ON DELETE SET NULL` 置空，提案记录本身保留。
 
@@ -617,8 +638,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_handle
 
 ### 5.1 数据库损坏
 
-- 打开数据库、执行 Schema 或校验版本失败时，记录日志，将 `lamp.db`、`lamp.db-wal`、`lamp.db-shm`（存在时）分别改名为 `*.corrupt-<时间戳>`，随后重建空库。
-- 备份数据库时应在应用关闭后复制 `lamp.db`（若存在 `-wal` 文件需一并复制，或先正常退出完成 checkpoint）。
+- 打开数据库、执行 Schema 或校验版本失败时，记录日志，将 `quill.db`、`quill.db-wal`、`quill.db-shm`（存在时）分别改名为 `*.corrupt-<时间戳>`，随后重建空库。
+- 备份数据库时应在应用关闭后复制 `quill.db`（若存在 `-wal` 文件需一并复制，或先正常退出完成 checkpoint）。
 
 ## 6. 内存聚合对象到表的映射
 
@@ -627,10 +648,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_handle
 | `version: 1`（仅结构字段，不落库） | SQLite `PRAGMA user_version`（固定为 10） |
 | `scripts[]` | `scripts` |
 | `scripts[].outline` | `script_outlines`（1:1，可无记录） |
+| `scripts[].worldview` | `script_worldviews`（1:1，可无记录） |
+| `scripts[].locations[]` | `script_locations` |
 | `scripts[].scenes[]` | `script_scenes`（`blocks` → `blocks_json`） |
 | `scripts[].characters[]` | `script_characters` |
 | `scripts[].relations[]` | `script_character_relations` |
-| `scripts[].props[]` | `script_props` |
 | `scripts[].storyboards[]` | `script_storyboards` |
 | `aiEdits[]` | `script_ai_edits` |
 | `profile` | `app_profile`（单行 `id = 1`，无记录时为 `null`） |

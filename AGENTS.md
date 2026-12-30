@@ -1,12 +1,14 @@
 ## Project
 
-Lamp is a local, single-user Electron workbench for short-drama scripts. There is no login, account, backend, telemetry, or network request: scripts, scenes, characters, props, outlines, storyboards and exports are all read and written locally through the main process. AI chat runs locally: the main process streams from the user-configured AI endpoint (provider type, request URL, API key, model stored in local preferences); there is no backend or account. Main and renderer share types and pure functions through `src/shared`; persistence is a local SQLite database at `app.getPath('userData')/lamp.db` via `node:sqlite` (schema documented in `docs/DATABASE.md`). Use the current workspace and keep changes scoped to the request.
+Quill is a local, single-user Electron workbench for short-drama scripts. There is no login, account, backend, telemetry, or network request: scripts, scenes, characters, locations, worldviews, outlines, storyboards and exports are all read and written locally through the main process. AI chat runs locally: the main process streams from the user-configured AI endpoint (provider type, request URL, API key, model stored in local preferences); there is no backend or account. Main and renderer share types and pure functions through `src/shared`; persistence is a local SQLite database at `app.getPath('userData')/quill.db` via `node:sqlite` (schema documented in `docs/DATABASE.md`). Use the current workspace and keep changes scoped to the request.
 
 ## Pages
 
 - `/workspace`: script list (search, all/starred/archived grouping, sort, grid/list view, create, rename, star, archive, delete).
-- `/workbench/:scriptId`: immersive workbench shell (left sidebar, scene board, panel resizer) with child routes: project home (`''`), writing (`write`, with the right-rail AI panel), characters (`characters` list and `characters/:characterId/{bio,relations,voice,scenes}` sub-pages), outline (`outline`), storyboard (`storyboard`), scenes (`scenes`).
+- `/inspiration`: inspiration notes board (sticky notes, 2/3/4 columns, pin, drag-to-resize, inline editing).
+- `/workbench/:scriptId`: immersive workbench shell (left sidebar, scene board, panel resizer) with child routes: project home (`''`), writing (`write`, with the right-rail AI panel), characters (`characters` list and `characters/:characterId/{bio,relations,voice,scenes}` sub-pages), outline (`outline`), worldview (`worldview`), locations (`locations`), storyboard (`storyboard`), scenes (`scenes`).
 - `/shots`: shot library, a top-level page rather than a workbench child route.
+- `/skills`: writing-skill library (built-in core skills, catalog, create / upload / import, enable / disable, per-skill AI exposure).
 - Page headers: never render an eyebrow/kicker line above the page title (including on new pages); prefix the title with a short thick accent (`bg-accent`) vertical bar.
 - `/settings`: appearance, interface language, runtime facts, user data folder.
 - Export dialog opens from the workbench settings dialog: Markdown / HTML / PDF, all/current/custom scene range, and HTML/PDF watermark remembered per script.
@@ -28,7 +30,7 @@ Lamp is a local, single-user Electron workbench for short-drama scripts. There i
 - Reuse `src/renderer/src/components/ui/**` before creating shared UI. Use reka-ui for dialogs, dropdowns, selects, tabs, tooltips, and switches; Lucide for icons; `cva` for component variants.
 - Put all UI copy in both Chinese and English locale bundles and access it through vue-i18n; templates must not contain Chinese literals. New pages need a router entry and `meta.titleKey`.
 - Use design tokens from `src/renderer/src/style.css`; do not hardcode colors. Keep the existing `.dark` / `useAppearance` theme mechanism and custom title-bar drag regions.
-- Keep IPC-backed state in the existing domain composables and route calls through `call()`. Persist preferences under the `lamp:` key prefix (`useStorage` or the existing localStorage utilities), including per-script export watermark `lamp:export-watermark:v1:<id>`. Components own composable lifecycle calls.
+- Keep IPC-backed state in the existing domain composables and route calls through `call()`. Persist preferences under the `quill:` key prefix (`useStorage` or the existing localStorage utilities), including per-script export watermark `quill:export-watermark:v1:<id>`. Components own composable lifecycle calls.
 - Register global listeners on mount and remove them on unmount.
 - Code comments are English file headers only: state the file purpose, then any non-obvious constraint. Required tooling directives are allowed.
 

@@ -89,7 +89,7 @@ async function createWindow(): Promise<void> {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#fafafa',
-    title: 'Lamp',
+    title: 'Quill',
     icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -154,10 +154,10 @@ async function createWindow(): Promise<void> {
   }
 }
 
-app.setName('Lamp')
+app.setName('Quill')
 
 app.whenReady().then(async () => {
-  electronApp.setAppUserModelId('com.lamp.app')
+  electronApp.setAppUserModelId('com.quill.app')
   if (process.platform === 'darwin') {
     app.dock?.setIcon(icon)
   }

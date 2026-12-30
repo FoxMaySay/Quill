@@ -43,8 +43,6 @@ const CHARACTER_BUDGET_CHARS = 3000
 const CHARACTER_DESCRIPTION_CHARS = 200
 const CHARACTER_SPEECH_STYLE_CHARS = 140
 const RELATIONS_BUDGET_CHARS = 1200
-const PROPS_BUDGET_CHARS = 1500
-const PROP_DESCRIPTION_CHARS = 120
 const SCENES_BUDGET_CHARS = 1500
 const STORYBOARDS_BUDGET_CHARS = 1800
 const STORYBOARD_DESCRIPTION_CHARS = 80
@@ -313,13 +311,6 @@ export function resolveTurnRefs(
         label = character.name
         break
       }
-      case 'prop': {
-        const prop = script.props.find(item => item.id === ref.id)
-        if (!prop)
-          continue
-        label = prop.name
-        break
-      }
       case 'storyboard': {
         const storyboard = script.storyboards.find(item => item.id === ref.id)
         if (!storyboard)
@@ -370,18 +361,6 @@ export async function listAiReferences(store: LocalStore, scriptId: string): Pro
       ...(character.description.trim() !== '' || character.speechStyle.trim() !== ''
         ? {
             hint: oneLine(character.description.trim() || character.speechStyle).slice(0, 80),
-          }
-        : {}),
-    })
-  }
-  for (const prop of script.props) {
-    candidates.push({
-      kind: 'prop',
-      id: prop.id,
-      label: prop.name,
-      ...(prop.description.trim() !== ''
-        ? {
-            hint: oneLine(prop.description).slice(0, 80),
           }
         : {}),
     })
@@ -616,12 +595,6 @@ function referenceContent(
         return null
       return renderCharacterReference(character, script, copy)
     }
-    case 'prop': {
-      const prop = script.props.find(item => item.id === ref.id)
-      if (!prop)
-        return null
-      return prop.description.trim() || prop.name
-    }
     case 'storyboard': {
       const storyboard = script.storyboards.find(item => item.id === ref.id)
       if (!storyboard)
@@ -755,25 +728,6 @@ function dynamicSection(input: {
     }
     if (relationLines.length > 0) {
       lines.push(copy.context.relationsHeader, ...relationLines)
-    }
-  }
-
-  if (script.props.length > 0) {
-    lines.push(copy.context.propsHeader)
-    let used = 0
-    for (const prop of script.props) {
-      const name = fenceSafe(prop.name)
-      const description = oneLine(prop.description)
-      const clipped = clipChars(fenceSafe(description), PROP_DESCRIPTION_CHARS)
-      const line = clipped.text === ''
-        ? `- ${name}`
-        : fillPrompt(copy.context.propLine, { name, description: clipped.text })
-      if (used + line.length + 1 > PROPS_BUDGET_CHARS) {
-        truncated = true
-        break
-      }
-      lines.push(line)
-      used += line.length + 1
     }
   }
 

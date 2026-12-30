@@ -1,7 +1,7 @@
 {
   "workspace": {
     "seo": {
-      "title": "剧本管理 | Lamp",
+      "title": "剧本管理 | Quill",
       "description": "创建和管理你的剧本项目。"
     },
     "toast": {
@@ -92,7 +92,7 @@
       "trashDescription": "《{name}》将移入回收站，{days} 天内可随时还原；超过 {days} 天后会自动永久删除。",
       "trashSubmit": "移入回收站",
       "purgeTitle": "彻底删除剧本",
-      "purgeDescription": "彻底删除《{name}》后，大纲、场次、人物、道具与分镜会一并删除，且无法恢复。",
+      "purgeDescription": "彻底删除《{name}》后，大纲、场次、人物与分镜会一并删除，且无法恢复。",
       "purgeConfirmLabel": "输入剧本名称以确认",
       "purgeConfirmPlaceholder": "键入 {name}",
       "purgeSubmit": "彻底删除",

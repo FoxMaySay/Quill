@@ -93,8 +93,6 @@ export interface ScriptAiPromptCopy {
     characterAppearanceItem: string
     characterAppearanceSeparator: string
     characterNoAppearances: string
-    propsHeader: string
-    propLine: string
     storyboardsHeader: string
     storyboardGroup: string
     storyboardItem: string

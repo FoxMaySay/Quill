@@ -25,7 +25,7 @@ const { t } = useI18n()
 const toast = useToast()
 const { notes, loading, error, load, create, update, remove } = useNotes()
 
-const storedColumns = useStorage<string>('lamp:inspiration-columns', '3')
+const storedColumns = useStorage<string>('quill:inspiration-columns', '3')
 const columns = computed<ColumnCount>({
   get: () => (storedColumns.value === '2' || storedColumns.value === '4'
     ? storedColumns.value

@@ -64,14 +64,6 @@ export interface ScriptCharacterRelationRecord {
   updatedAt: string
 }
 
-export interface ScriptPropRecord {
-  id: string
-  name: string
-  description: string
-  createdAt: string
-  updatedAt: string
-}
-
 export interface ScriptLocationRecord {
   id: string
   name: string
@@ -126,7 +118,6 @@ export interface ScriptRecord {
   characters: ScriptCharacterRecord[]
   relations: ScriptCharacterRelationRecord[]
   locations: ScriptLocationRecord[]
-  props: ScriptPropRecord[]
   storyboards: ScriptStoryboardRecord[]
   scenes: ScriptSceneRecord[]
 }
@@ -284,7 +275,7 @@ function ensureSkillDefaults(state: StoreFile): boolean {
   return handlesChanged || seeded
 }
 
-const DB_FILE = 'lamp.db'
+const DB_FILE = 'quill.db'
 
 function corruptStamp(): string {
   return new Date().toISOString().replace(/[:.]/gu, '-')
@@ -596,7 +587,6 @@ function readGraph(db: DatabaseSync): StoreFile {
       characters: [],
       relations: [],
       locations: [],
-      props: [],
       storyboards: [],
       scenes: [],
     }
@@ -716,25 +706,6 @@ function readGraph(db: DatabaseSync): StoreFile {
       toCharacterId: text(row, 'to_character_id'),
       relation: text(row, 'relation'),
       note: text(row, 'note'),
-      createdAt: text(row, 'created_at'),
-      updatedAt: text(row, 'updated_at'),
-    })
-  }
-
-  const propRows = db.prepare(`
-    SELECT id, script_id, name, description, created_at, updated_at
-    FROM script_props
-    ORDER BY script_id ASC, created_at ASC, id ASC
-  `).all()
-  for (const row of propRows) {
-    const script = scripts.get(text(row, 'script_id'))
-    if (!script) {
-      continue
-    }
-    script.props.push({
-      id: text(row, 'id'),
-      name: text(row, 'name'),
-      description: text(row, 'description'),
       createdAt: text(row, 'created_at'),
       updatedAt: text(row, 'updated_at'),
     })
@@ -875,7 +846,6 @@ function writeGraph(db: DatabaseSync, state: StoreFile): void {
       DELETE FROM script_character_relations;
       DELETE FROM script_characters;
       DELETE FROM script_locations;
-      DELETE FROM script_props;
       DELETE FROM script_worldviews;
       DELETE FROM script_outlines;
       DELETE FROM skills;
@@ -934,10 +904,6 @@ function writeGraph(db: DatabaseSync, state: StoreFile): void {
         id, script_id, from_character_id, to_character_id, relation, note, created_at, updated_at
       )
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `)
-    const insertProp = db.prepare(`
-      INSERT INTO script_props (id, script_id, name, description, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?)
     `)
     const insertStoryboard = db.prepare(`
       INSERT INTO script_storyboards (
@@ -1022,16 +988,6 @@ function writeGraph(db: DatabaseSync, state: StoreFile): void {
           relation.note,
           relation.createdAt,
           relation.updatedAt,
-        )
-      }
-      for (const prop of script.props) {
-        insertProp.run(
-          prop.id,
-          script.id,
-          prop.name,
-          prop.description,
-          prop.createdAt,
-          prop.updatedAt,
         )
       }
       for (const storyboard of script.storyboards) {

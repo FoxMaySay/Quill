@@ -22,7 +22,6 @@ import {
   Camera,
   Clapperboard,
   FileText,
-  Package,
   Square,
   UserRound,
   WandSparkles,
@@ -127,8 +126,6 @@ function kindIcon(kind: ScriptAiRefKind) {
       return Clapperboard
     case 'character':
       return UserRound
-    case 'prop':
-      return Package
     case 'storyboard':
       return Camera
     default:

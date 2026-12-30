@@ -137,7 +137,6 @@ export async function createScript(store: LocalStore, input: ScriptCreateInput):
       characters: [],
       relations: [],
       locations: [],
-      props: [],
       storyboards: [],
       scenes: [],
     }

@@ -1,5 +1,5 @@
-appId: com.lamp.app
-productName: Lamp
+appId: com.quill.app
+productName: Quill
 directories:
   buildResources: build
 files:
@@ -11,7 +11,7 @@ files:
 asarUnpack:
   - resources/**
 win:
-  executableName: lamp
+  executableName: quill
   target:
     - nsis
 nsis:
@@ -30,7 +30,7 @@ dmg:
 linux:
   target:
     - AppImage
-  maintainer: Lamp
+  maintainer: Quill
   category: Utility
 appImage:
   artifactName: ${name}-${version}.${ext}

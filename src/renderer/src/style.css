@@ -4,8 +4,8 @@
  * Tailwind 4 is CSS-first: tokens live in @theme, semantic colors map to CSS variables that the
  * .dark class swaps, so components never hardcode a palette.
  *
- * Palette mirrors the Lamp design system: neutral zinc ramp, paper surfaces and the signal-yellow
- * accent, with dark mode swapping to the Lamp dark script theme and `.eyecare` swapping to a
+ * Palette mirrors the Quill design system: neutral zinc ramp, paper surfaces and the signal-yellow
+ * accent, with dark mode swapping to the Quill dark script theme and `.eyecare` swapping to a
  * low-saturation light green reading palette (canvas #e1f4e4) with green accents for eye comfort.
  */
 @import 'tailwindcss';

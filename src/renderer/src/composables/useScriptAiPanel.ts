@@ -7,7 +7,7 @@
 
 import { useStorage } from '@vueuse/core'
 
-const open = useStorage<boolean>('lamp:script-ai-panel-open', true)
+const open = useStorage<boolean>('quill:script-ai-panel-open', true)
 
 export function useScriptAiPanel() {
   return open

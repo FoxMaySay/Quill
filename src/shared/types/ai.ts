@@ -98,7 +98,6 @@ export interface ScriptAiCalledSkill {
 export const AI_REF_KINDS = [
   'scene',
   'character',
-  'prop',
   'storyboard',
   'outline',
 ] as const

@@ -2,7 +2,7 @@
  * Shot library visibility preference: every shot is shown by default, and hidden shots are left
  * out of the editor's shot picker.
  *
- * Stored under `lamp:shot-library:v1` as `{ [shotId]: boolean }` so entries missing from older
+ * Stored under `quill:shot-library:v1` as `{ [shotId]: boolean }` so entries missing from older
  * payloads fall back to visible.
  */
 
@@ -11,7 +11,7 @@ import { SHOT_TYPES } from '@shared/types'
 import { useStorage } from '@vueuse/core'
 import { computed } from 'vue'
 
-const STORAGE_KEY = 'lamp:shot-library:v1'
+const STORAGE_KEY = 'quill:shot-library:v1'
 
 function allVisible(): Record<ShotType, boolean> {
   const map = {} as Record<ShotType, boolean>

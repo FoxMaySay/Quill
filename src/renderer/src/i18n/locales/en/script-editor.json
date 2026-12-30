@@ -305,7 +305,6 @@
         "refKinds": {
           "scene": "Scene",
           "character": "Character",
-          "prop": "Prop",
           "storyboard": "Storyboard",
           "outline": "Outline"
         },

@@ -2,7 +2,7 @@
  * AI skill state projected from the unified SQLite skill library: list, pinning, validation and
  * CRUD through the skills IPC surface.
  *
- * The old `lamp:ai-skills:v1` local-storage list is imported once into the database and kept as a
+ * The old `quill:ai-skills:v1` local-storage list is imported once into the database and kept as a
  * read-only backup. Every mutation refreshes the shared store so the composer, quick pins and the
  * management dialog stay in sync; main still resolves skill bodies from the database on each send.
  */

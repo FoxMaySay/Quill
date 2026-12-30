@@ -1,7 +1,7 @@
 /**
  * Renderer i18n: Chinese and English bundles, locale persistence and `<html lang>` sync.
  *
- * The locale lives in `lamp:locale` and is the single source of truth for both the switch controls
+ * The locale lives in `quill:locale` and is the single source of truth for both the switch controls
  * and `<html lang>`; the first run follows the operating system language, falling back to English.
  * Every change is mirrored to the main process so locale-aware main-process prompts follow the UI.
  */
@@ -21,7 +21,7 @@ import zhWorkspace from './locales/zh/workspace.json'
 
 export type { AppLocale }
 
-const LOCALE_STORAGE_KEY = 'lamp:locale'
+const LOCALE_STORAGE_KEY = 'quill:locale'
 
 function detectLocale(): AppLocale {
   return navigator.language.toLowerCase().startsWith('zh')

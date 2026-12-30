@@ -1,9 +1,9 @@
 {
-  "name": "lamp",
+  "name": "quill",
   "version": "0.1.0",
   "private": true,
-  "description": "Lamp: a short-drama script workbench built with Electron, Vue 3, Reka UI and Tailwind CSS 4",
-  "author": "Lamp",
+  "description": "Quill: a short-drama script workbench built with Electron, Vue 3, Reka UI and Tailwind CSS 4",
+  "author": "Quill",
   "license": "MIT",
   "main": "./out/main/index.js",
   "engines": {

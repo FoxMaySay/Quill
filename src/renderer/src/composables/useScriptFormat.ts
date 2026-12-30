@@ -12,7 +12,7 @@ import { locale } from '@renderer/i18n'
 import { isScriptFormat } from '@shared/types'
 import { computed, ref } from 'vue'
 
-const KEY_PREFIX = 'lamp:script-format:v1:'
+const KEY_PREFIX = 'quill:script-format:v1:'
 
 const revision = ref(0)
 

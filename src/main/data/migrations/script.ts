@@ -1,5 +1,5 @@
 /**
- * Script-domain migration category: scripts, outlines, worldviews, scenes, locations, props and storyboards.
+ * Script-domain migration category: scripts, outlines, worldviews, scenes, locations and storyboards.
  */
 
 export const TABLES_SQL = `
@@ -51,15 +51,6 @@ CREATE TABLE IF NOT EXISTS script_scenes (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS script_props (
-  id TEXT PRIMARY KEY NOT NULL,
-  script_id TEXT NOT NULL REFERENCES scripts(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS script_storyboards (
   id TEXT PRIMARY KEY NOT NULL,
   script_id TEXT NOT NULL REFERENCES scripts(id) ON DELETE CASCADE,
@@ -78,9 +69,6 @@ CREATE INDEX IF NOT EXISTS idx_script_scenes_script_order
 
 CREATE INDEX IF NOT EXISTS idx_script_locations_script
   ON script_locations(script_id);
-
-CREATE INDEX IF NOT EXISTS idx_script_props_script
-  ON script_props(script_id);
 
 CREATE INDEX IF NOT EXISTS idx_script_storyboards_script_scene_order
   ON script_storyboards(script_id, scene_id, sort_order);

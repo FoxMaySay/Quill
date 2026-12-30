@@ -1,10 +1,10 @@
-# Lamp
+# Quill
 
 **English** | [简体中文](README.zh-CN.md)
 
 A local-first desktop workbench for writing short-drama scripts.
 
-Lamp takes a short-drama script from idea to export: manage scripts, write scene by scene in a block-based editor, outline the story in Markdown, build character cards with relationships, group shots into storyboards, and export to Markdown, HTML or PDF. It is a single-user Electron app with no account, no backend and no telemetry — all data stays in a local SQLite database, and the optional AI assistant talks only to the endpoint you configure yourself.
+Quill takes a short-drama script from idea to export: manage scripts, write scene by scene in a block-based editor, outline the story in Markdown, build character cards with relationships, group shots into storyboards, and export to Markdown, HTML or PDF. It is a single-user Electron app with no account, no backend and no telemetry — all data stays in a local SQLite database, and the optional AI assistant talks only to the endpoint you configure yourself.
 
 ## Features
 
@@ -23,6 +23,8 @@ Lamp takes a short-drama script from idea to export: manage scripts, write scene
 - Scenes page for titles, locations, cast, ordering and deletion.
 - Outline page with Markdown editing and preview, character count and unsaved-change guard.
 - Storyboard page with shots grouped by scene.
+- Worldview page with Markdown editing and preview, character count and unsaved-change guard.
+- Locations page listing places derived from scene headings, sorted by appearance count, with editable descriptions.
 
 ### Characters
 
@@ -43,7 +45,7 @@ Lamp takes a short-drama script from idea to export: manage scripts, write scene
 - Right-rail assistant on the write page, configured in Settings with an OpenAI-compatible or Anthropic Messages endpoint, API key and model.
 - Streaming replies, multiple conversations, retry, continue, queued messages, and runs that survive navigation and app restarts.
 - The model proposes block edits instead of writing directly; you review and apply, discard or revert them. Stale proposals are detected with a scene revision fingerprint.
-- `@` references to scenes, characters, props, storyboards and the outline; `/handle` skills; model-side `invoke_skill`; token budgeting, usage tracking and `/compact` context checkpoints.
+- `@` references to scenes, characters, storyboards and the outline; `/handle` skills; model-side `invoke_skill`; token budgeting, usage tracking and `/compact` context checkpoints.
 - Configuration is verified against the endpoint before saving.
 
 ### Skills
@@ -99,12 +101,12 @@ pnpm dev
 
 ## Data and privacy
 
-- **Database:** `app.getPath('userData')/lamp.db` (SQLite, WAL mode) — macOS `~/Library/Application Support/lamp/lamp.db`, Windows `%APPDATA%\lamp\lamp.db`, Linux `~/.config/lamp/lamp.db`. Open the folder from **Settings → User data folder**.
-- **What is stored:** all scripts (scenes, blocks, outline, characters, relationships, props, storyboards), inspiration notes, writing skills, creator profile, AI conversations and preferences. The app ships without demo scripts; only two core writing skills are seeded on first run.
-- **Renderer preferences:** interface language, theme, workbench view, panel widths and per-script export watermarks live in `localStorage` under the `lamp:` key prefix.
+- **Database:** `app.getPath('userData')/quill.db` (SQLite, WAL mode) — macOS `~/Library/Application Support/quill/quill.db`, Windows `%APPDATA%\quill\quill.db`, Linux `~/.config/quill/quill.db`. Open the folder from **Settings → User data folder**.
+- **What is stored:** all scripts (scenes, blocks, outline, worldviews, characters, relationships, locations, storyboards), inspiration notes, writing skills, creator profile, AI conversations and preferences. The app ships without demo scripts; only two core writing skills are seeded on first run.
+- **Renderer preferences:** interface language, theme, workbench view, panel widths and per-script export watermarks live in `localStorage` under the `quill:` key prefix.
 - **AI configuration:** provider, base URL, API key and model are stored in the local database. The API key is stored in plain text on disk; the app makes network requests only to the endpoint you configure.
 - **Offline behavior:** no login, no cloud sync, no telemetry, no update server. "Check for updates" only verifies the bundled version locally.
-- **Recovery:** a corrupt database is renamed to `lamp.db.corrupt-<timestamp>` and a fresh empty one is created. To back up, quit the app and copy `lamp.db` (plus `lamp.db-wal` if present).
+- **Recovery:** a corrupt database is renamed to `quill.db.corrupt-<timestamp>` and a fresh empty one is created. To back up, quit the app and copy `quill.db` (plus `quill.db-wal` if present).
 
 ## Project structure
 
