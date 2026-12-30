@@ -45,7 +45,7 @@ import {
 import { AI_CONVERSATION_TITLE_MAX_LENGTH } from '@shared/types'
 import { computed, onMounted, onScopeDispose, ref } from 'vue'
 
-export interface ScriptAiChatOptions {
+interface ScriptAiChatOptions {
   scriptId: string
   bridge: ScriptAiBridge
 }

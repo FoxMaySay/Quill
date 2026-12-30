@@ -8,7 +8,7 @@
 import type { ShotType } from '../types/script'
 import { SHOT_TYPES } from '../types/script'
 
-export const SHOT_LABELS: Readonly<Record<ShotType, string>> = {
+const SHOT_LABELS: Readonly<Record<ShotType, string>> = {
   'extreme-wide': '大远景',
   'wide': '远景',
   'full': '全景',

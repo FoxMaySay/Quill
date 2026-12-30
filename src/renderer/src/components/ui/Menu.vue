@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from 'reka-ui'
 
-export type MenuEntry
+type MenuEntry
   = | { type: 'label', label: string }
     | { type: 'separator' }
     | {

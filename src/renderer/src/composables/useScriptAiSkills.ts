@@ -77,7 +77,7 @@ export type SkillValidationCode
     | 'pinLimit'
     | 'failed'
 
-export type SaveSkillResult
+type SaveSkillResult
   = | { ok: true, pinned?: boolean }
     | { ok: false, code: SkillValidationCode, max?: number }
 

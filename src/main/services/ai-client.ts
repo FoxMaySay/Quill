@@ -32,12 +32,12 @@ export interface AiToolDefinition {
   }
 }
 
-export type AiStreamChunk
+type AiStreamChunk
   = | { type: 'text', text: string }
     | { type: 'tool-call', index: number, id?: string, name?: string, argumentsDelta?: string }
     | { type: 'usage', usage: ScriptAiUsageDto }
 
-export interface AiStreamRequest {
+interface AiStreamRequest {
   messages: AiChatMessage[]
   tools?: AiToolDefinition[]
   signal: AbortSignal
@@ -101,7 +101,7 @@ function isToolUnsupportedError(status: number, body: string): boolean {
 
 const CONTEXT_OVERFLOW_PATTERN = /context[_\s-]?(?:length|window)|maximum context|prompt is too long|prompt too long|input is too long|input length|too many tokens|tokens? exceed|exceeds? (?:the )?(?:context|maximum|max)|reduce the length|request too large|context.*exceed|exceed.*context/iu
 
-export function isContextOverflowError(status: number, body: string): boolean {
+function isContextOverflowError(status: number, body: string): boolean {
   if (status !== 400 && status !== 413 && status !== 422)
     return false
   return CONTEXT_OVERFLOW_PATTERN.test(body)
@@ -790,7 +790,7 @@ const RETRYABLE_STATUSES = new Set([
   529,
 ])
 
-export interface AiRetryAdvice {
+interface AiRetryAdvice {
   retryable: boolean
   retryAfterMs?: number
   timeout?: boolean

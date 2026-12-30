@@ -9,8 +9,8 @@ export type WorkspaceView = 'all' | 'starred' | 'archived' | 'trash'
 export type WorkspaceSort = 'updated' | 'created' | 'nameAsc' | 'nameDesc'
 export type WorkspaceLayout = 'grid' | 'list'
 
-export const WORKSPACE_VIEWS: readonly WorkspaceView[] = ['all', 'starred', 'archived', 'trash']
-export const WORKSPACE_SORTS: readonly WorkspaceSort[] = [
+const WORKSPACE_VIEWS: readonly WorkspaceView[] = ['all', 'starred', 'archived', 'trash']
+const WORKSPACE_SORTS: readonly WorkspaceSort[] = [
   'updated',
   'created',
   'nameAsc',

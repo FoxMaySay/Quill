@@ -41,7 +41,7 @@ export function resolveSceneBodyBudgetChars(thresholdTokens: number): number {
   return Math.max(SCENE_BODY_MIN_CHARS, Math.min(SCENE_BODY_BUDGET_CHARS, scaled))
 }
 
-export interface AiBudget {
+interface AiBudget {
   windowTokens: number
   maxOutputTokens: number
   reservedTokens: number

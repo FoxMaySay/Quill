@@ -19,14 +19,14 @@ import {
 
 export type SkillDraftRejection = 'empty' | 'too-large' | 'name-required' | 'content-required'
 
-export interface ParsedSkillDraft {
+interface ParsedSkillDraft {
   name: string
   description: string
   category: SkillCategory
   content: string
 }
 
-export type SkillDraftResult
+type SkillDraftResult
   = | { ok: true, draft: ParsedSkillDraft }
     | { ok: false, reason: SkillDraftRejection }
 

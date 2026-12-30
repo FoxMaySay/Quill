@@ -183,7 +183,7 @@ export interface UpdatesApi {
   check: () => Promise<ApiResult<UpdateCheckResultDto>>
 }
 
-export interface AiSessionsApi {
+interface AiSessionsApi {
   list: (scriptId: string) => Promise<ApiResult<ScriptAiConversationDto[]>>
   get: (conversationId: string) => Promise<ApiResult<ScriptAiConversationDto>>
   create: (scriptId: string, title?: string) => Promise<ApiResult<ScriptAiConversationDto>>

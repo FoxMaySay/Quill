@@ -28,7 +28,7 @@ import {
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-export type ScreenplaySaveStatus = 'ready' | 'dirty' | 'saving' | 'saved' | 'error'
+type ScreenplaySaveStatus = 'ready' | 'dirty' | 'saving' | 'saved' | 'error'
 
 const SAVE_DEBOUNCE_MS = 900
 const HISTORY_LIMIT = 100
@@ -51,7 +51,7 @@ function blocksSignature(blocks: ScriptBlock[]): string {
     .join('\u0002')
 }
 
-export interface ScreenplayEditorOptions {
+interface ScreenplayEditorOptions {
   scriptId: string
   sceneId: Ref<string>
   roster: () => ScriptCharacterRosterEntry[]

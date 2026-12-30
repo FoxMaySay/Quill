@@ -7,7 +7,7 @@
 
 import type { ApiErrorName } from '../types/api'
 
-export const API_ERROR_MESSAGES: Record<ApiErrorName, string> = {
+const API_ERROR_MESSAGES: Record<ApiErrorName, string> = {
   INVALID_SCRIPT_INPUT: '剧本数据格式无效',
   INVALID_SCRIPT_KIND: '剧本类型无效',
   INVALID_SCRIPT_EXPORT_FORMAT: '导出格式无效',

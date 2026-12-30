@@ -11,11 +11,11 @@ export type ScriptTextRejection
   = | 'required'
     | 'too-long'
 
-export type ScriptTextCheck
+type ScriptTextCheck
   = | { ok: true, value: string }
     | { ok: false, value: string, reason: ScriptTextRejection }
 
-export function normalizeScriptLine(raw: string): string {
+function normalizeScriptLine(raw: string): string {
   return raw
     .replace(/\s+/gu, ' ')
     .replace(CONTROL_PATTERN, '')
@@ -51,7 +51,7 @@ function checkValue(value: string, maxLength: number, allowEmpty: boolean): Scri
   return { ok: true, value }
 }
 
-export interface ScriptLineRule {
+interface ScriptLineRule {
   maxLength: number
   allowEmpty?: boolean
 }
@@ -60,7 +60,7 @@ export function checkScriptLine(raw: string, rule: ScriptLineRule): ScriptTextCh
   return checkValue(normalizeScriptLine(raw), rule.maxLength, rule.allowEmpty ?? false)
 }
 
-export interface ScriptBodyRule {
+interface ScriptBodyRule {
   maxLength: number
   allowEmpty?: boolean
 }

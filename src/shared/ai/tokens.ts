@@ -9,7 +9,7 @@
 
 const CJK_PATTERN = /[\u2E80-\u2FFF\u3000-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/u
 
-export interface AiModelLimits {
+interface AiModelLimits {
   contextWindow: number
   maxOutputTokens: number
 }

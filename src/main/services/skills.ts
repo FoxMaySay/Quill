@@ -43,7 +43,7 @@ import { uuid7 } from '@shared/utils/uuid7'
 import { sha256Hex } from '../data/store'
 import { DomainError } from './errors'
 
-export const CATALOG_SKILL_ID_PREFIX = 'catalog:'
+const CATALOG_SKILL_ID_PREFIX = 'catalog:'
 
 const LEGACY_AI_DEFAULT_IDS = new Set([
   'continue-scene',

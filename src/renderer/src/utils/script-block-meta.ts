@@ -31,18 +31,6 @@ export const SCRIPT_BLOCK_ICONS: Record<ScriptBlockType, Component> = {
   subtitle: Captions,
 }
 
-export const SCRIPT_BLOCK_ORDER: readonly ScriptBlockType[] = [
-  'scene',
-  'action',
-  'character',
-  'dialogue',
-  'transition',
-  'note',
-  'shot',
-  'sound',
-  'subtitle',
-]
-
 export function scriptBlockLabelKey(type: ScriptBlockType): string {
   return `script.editor.blockTypes.${type}.label`
 }

@@ -37,7 +37,7 @@ const SCENE_DIGEST_MAX_CHARS = 8000
 const TRANSCRIPT_CLIP_ASSISTANT = 400
 const TRANSCRIPT_CLIP_USER = 800
 
-export interface RunCompactionOptions {
+interface RunCompactionOptions {
   sessions: AiSessionStore
   conversationId: string
   config: AiConfigDto
@@ -50,13 +50,13 @@ export interface RunCompactionOptions {
   signal?: AbortSignal
 }
 
-export interface RunCompactionOutcome {
+interface RunCompactionOutcome {
   compaction: ScriptAiCompactionDto | null
   tokensBefore: number
   tokensAfter: number
 }
 
-export interface SceneDigestOptions {
+interface SceneDigestOptions {
   store: LocalStore
   state: StoreFile
   scriptId: string

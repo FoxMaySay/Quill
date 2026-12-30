@@ -8,7 +8,7 @@ import type { AppLocale, ScriptCoverDto } from '@shared/types'
 
 export const SCRIPT_COVER_DEFAULT_AUTHOR = 'Red'
 
-export function formatScriptCoverDate(iso: string): string {
+function formatScriptCoverDate(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) {
     return ''

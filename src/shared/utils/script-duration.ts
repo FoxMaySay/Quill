@@ -9,17 +9,17 @@
 import type { ScriptBlock, ScriptBlockType } from '../types/script'
 import { countScriptChars } from './script-text'
 
-export interface ScriptDurationEstimate {
+interface ScriptDurationEstimate {
   readingSeconds: number
   videoSeconds: number
 }
 
-export const SCRIPT_READING_CHARS_PER_SECOND = 5
-export const SCRIPT_DIALOGUE_CHARS_PER_SECOND = 4
-export const SCRIPT_ACTION_CHARS_PER_SECOND = 5
-export const SCRIPT_SUBTITLE_CHARS_PER_SECOND = 3
-export const SCRIPT_SOUND_BLOCK_SECONDS = 2
-export const SCRIPT_STRUCTURE_BLOCK_SECONDS = 1
+const SCRIPT_READING_CHARS_PER_SECOND = 5
+const SCRIPT_DIALOGUE_CHARS_PER_SECOND = 4
+const SCRIPT_ACTION_CHARS_PER_SECOND = 5
+const SCRIPT_SUBTITLE_CHARS_PER_SECOND = 3
+const SCRIPT_SOUND_BLOCK_SECONDS = 2
+const SCRIPT_STRUCTURE_BLOCK_SECONDS = 1
 
 function blockVideoSeconds(type: ScriptBlockType, chars: number): number {
   if (chars === 0) {

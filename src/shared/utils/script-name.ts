@@ -12,7 +12,7 @@ export type ScriptNameRejection
     | 'too-long'
     | 'symbols-only'
 
-export type ScriptNameCheck
+type ScriptNameCheck
   = | { ok: true, value: string }
     | { ok: false, value: string, reason: ScriptNameRejection }
 

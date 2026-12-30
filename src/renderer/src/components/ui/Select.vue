@@ -16,7 +16,7 @@ import {
   SelectViewport,
 } from 'reka-ui'
 
-export interface SelectOption {
+interface SelectOption {
   value: string
   label: string
 }

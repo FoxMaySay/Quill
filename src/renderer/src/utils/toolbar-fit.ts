@@ -6,7 +6,7 @@
  * from the end after reserving room for "More formats".
  */
 
-export interface ToolbarWidths {
+interface ToolbarWidths {
   available: number
   label: number
   items: readonly number[]
@@ -15,13 +15,13 @@ export interface ToolbarWidths {
   gap: number
 }
 
-export interface ToolbarLayout {
+interface ToolbarLayout {
   visible: number
   showMore: boolean
   showHint: boolean
 }
 
-export interface ToolbarOptions {
+interface ToolbarOptions {
   withLabel: boolean
   withHint: boolean
 }

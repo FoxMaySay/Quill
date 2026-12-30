@@ -30,7 +30,7 @@ export const CHARACTER_TABS = [
   },
 ] as const
 
-export type CharacterTab = (typeof CHARACTER_TABS)[number]['key']
+type CharacterTab = (typeof CHARACTER_TABS)[number]['key']
 
 export function characterTabForRouteName(name: unknown): CharacterTab {
   return CHARACTER_TABS.find(tab => tab.routeName === name)?.key ?? 'bio'

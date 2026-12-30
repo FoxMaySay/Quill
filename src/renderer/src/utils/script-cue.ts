@@ -9,7 +9,7 @@
 import type { ScriptBlock } from '@shared/types'
 import { scriptCharacterName } from '@shared/utils/script-blocks'
 
-export interface ScriptCueSpan {
+interface ScriptCueSpan {
   start: boolean
   end: boolean
 }

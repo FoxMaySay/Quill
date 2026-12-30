@@ -13,12 +13,12 @@ import { countScriptChars, normalizeScriptBody } from './script-text'
 import { shotFromLabel, shotLabel } from './shots'
 import { uuid7 } from './uuid7'
 
-export const SCRIPT_ACTION_MARK = '△'
-export const SCRIPT_SHOT_MARK = '▲'
-export const SCRIPT_NOTE_MARK = '〔注〕'
-export const SCRIPT_SOUND_MARK = '〔音效〕'
-export const SCRIPT_SUBTITLE_MARK = '〔字幕〕'
-export const SCRIPT_DIALOGUE_MARK = '>'
+const SCRIPT_ACTION_MARK = '△'
+const SCRIPT_SHOT_MARK = '▲'
+const SCRIPT_NOTE_MARK = '〔注〕'
+const SCRIPT_SOUND_MARK = '〔音效〕'
+const SCRIPT_SUBTITLE_MARK = '〔字幕〕'
+const SCRIPT_DIALOGUE_MARK = '>'
 
 const SCENE_HEADING_PATTERN = /^(?:\d+[.、]?\s*)?(?:内景|外景|内外景|内\/外景|日景|夜景|INT|EXT|I\/E)/iu
 const TRANSITION_PATTERN = /^(?:切至|切到|叠化|溶解至?|淡出至?|淡入|划变|闪回结束|闪回|跳切至?|匹配切|跳跃切|CUT TO|FADE (?:IN|OUT)(?: TO)?|DISSOLVE(?: TO)?|JUMP CUT(?: TO)?|MATCH CUT)/iu
@@ -46,7 +46,7 @@ export function isParentheticalScriptText(text: string): boolean {
 const BRACKET_OPEN = '（([【{｛［〈《「『〔'
 const BRACKET_CLOSE = '）)]】}｝］〉》」』〕'
 
-export interface ScriptBracketSegment {
+interface ScriptBracketSegment {
   text: string
   bracketed: boolean
 }
@@ -151,15 +151,12 @@ export const SCENE_TIME_PRESET_OPTIONS: readonly SceneHeadingPreset[] = [
   { zh: '午夜', en: 'MIDNIGHT' },
 ]
 
-export const SCENE_SHOT_PRESETS: readonly string[] = SCENE_SHOT_PRESET_OPTIONS.map(option => option.zh)
-export const SCENE_TIME_PRESETS: readonly string[] = SCENE_TIME_PRESET_OPTIONS.map(option => option.zh)
-
-export interface TransitionPreset {
+interface TransitionPreset {
   zh: string
   en: string
 }
 
-export const TRANSITION_PRESET_OPTIONS: readonly TransitionPreset[] = [
+const TRANSITION_PRESET_OPTIONS: readonly TransitionPreset[] = [
   { zh: '切至', en: 'CUT TO' },
   { zh: '淡出至', en: 'FADE OUT TO' },
   { zh: '溶解至', en: 'DISSOLVE TO' },

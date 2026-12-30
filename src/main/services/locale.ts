@@ -10,9 +10,9 @@ import type { LocalStore } from '../data/store'
 import { isAppLocale } from '@shared/types'
 import { app } from 'electron'
 
-export const PREF_APP_LOCALE = 'app.locale'
+const PREF_APP_LOCALE = 'app.locale'
 
-export function systemLocale(): AppLocale {
+function systemLocale(): AppLocale {
   return app.getLocale().toLowerCase().startsWith('zh')
     ? 'zh'
     : 'en'

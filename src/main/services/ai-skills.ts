@@ -21,7 +21,7 @@ const SKILL_SELECTION_MAX_CHARS = 2000
 const SKILL_SINGLE_INVOKE_TOKEN_LIMIT = 5000
 const SKILL_TOTAL_INVOKE_TOKEN_LIMIT = 25_000
 
-export interface SkillExpansionContext {
+interface SkillExpansionContext {
   args?: string
   selection: string
   sceneTitle: string
@@ -62,7 +62,7 @@ export function buildSelectionText(blocks: ScriptBlock[], selectionBlockIds: str
   return truncateText(picked, SKILL_SELECTION_MAX_CHARS)
 }
 
-export function expandSkillTemplate(template: string, context: SkillExpansionContext): string {
+function expandSkillTemplate(template: string, context: SkillExpansionContext): string {
   const args = (context.args ?? '').trim()
   const tokens = args === ''
     ? []

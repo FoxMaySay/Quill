@@ -49,7 +49,7 @@ export type AiChatTurnEvent
     | { type: 'context', context: ScriptAiContextDto }
     | { type: 'usage', usage: ScriptAiUsageDto }
 
-export interface RunAiChatTurnOptions {
+interface RunAiChatTurnOptions {
   store: LocalStore
   scriptId: string
   sceneId: string

@@ -86,7 +86,7 @@ function readBudgetPreferences(preferences: Record<string, string>): Partial<AiC
   return result
 }
 
-export function configFromPreferences(preferences: Record<string, string>): AiConfigDto {
+function configFromPreferences(preferences: Record<string, string>): AiConfigDto {
   const rawProvider = preferences[PREFERENCE_KEYS.provider]
   return {
     provider: isAiProvider(rawProvider)

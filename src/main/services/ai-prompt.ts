@@ -118,7 +118,7 @@ export function buildInvokeSkillTool(locale: AppLocale): AiToolDefinition {
 
 type ScriptAiPromptCopy = ReturnType<typeof getScriptAiPrompts>
 
-export interface SceneBodyRenderResult {
+interface SceneBodyRenderResult {
   text: string
   truncated: boolean
   omittedBlocks: number
@@ -283,7 +283,7 @@ export function renderSceneBody(
   }
 }
 
-export interface AiProposalPayload {
+interface AiProposalPayload {
   mode: ScriptAiProposalMode
   blocks: ScriptBlock[]
 }

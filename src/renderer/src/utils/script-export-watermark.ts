@@ -5,7 +5,7 @@
  * defaults (on, prefilled with the script name) instead of surfacing an error nobody can act on.
  */
 
-export interface ScriptWatermarkPreference {
+interface ScriptWatermarkPreference {
   text: string
   enabled: boolean
 }

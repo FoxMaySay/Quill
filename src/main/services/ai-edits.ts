@@ -25,7 +25,7 @@ import { DomainError } from './errors'
 import { toSceneDto, writeSceneBlocks } from './scene'
 import { requireScene, requireScript } from './script-access'
 
-export interface ScriptAiEditCreateInput {
+interface ScriptAiEditCreateInput {
   mode: ScriptAiProposalMode
   blocks: ScriptBlock[]
   targetBlockIds: string[]

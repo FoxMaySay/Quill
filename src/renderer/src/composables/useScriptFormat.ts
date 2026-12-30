@@ -20,13 +20,13 @@ function storageKey(scriptId: string): string {
   return `${KEY_PREFIX}${scriptId}`
 }
 
-export function defaultScriptFormat(lang: 'zh' | 'en'): ScriptFormat {
+function defaultScriptFormat(lang: 'zh' | 'en'): ScriptFormat {
   return lang === 'en'
     ? 'american'
     : 'chinese'
 }
 
-export function readScriptFormat(scriptId: string): ScriptFormat | null {
+function readScriptFormat(scriptId: string): ScriptFormat | null {
   try {
     const raw = localStorage.getItem(storageKey(scriptId))
     return isScriptFormat(raw)
@@ -38,7 +38,7 @@ export function readScriptFormat(scriptId: string): ScriptFormat | null {
   }
 }
 
-export function writeScriptFormat(scriptId: string, format: ScriptFormat): void {
+function writeScriptFormat(scriptId: string, format: ScriptFormat): void {
   try {
     localStorage.setItem(storageKey(scriptId), format)
   }
@@ -48,7 +48,7 @@ export function writeScriptFormat(scriptId: string, format: ScriptFormat): void 
   revision.value += 1
 }
 
-export interface ScriptFormatState {
+interface ScriptFormatState {
   format: ComputedRef<ScriptFormat>
   explicit: ComputedRef<ScriptFormat | null>
   model: ComputedRef<string>

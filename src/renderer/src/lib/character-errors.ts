@@ -5,7 +5,7 @@
 
 import { ApiError } from '@renderer/lib/api'
 
-export interface CharacterErrorCopy {
+interface CharacterErrorCopy {
   required: string
   tooLong: string
   fallback: string

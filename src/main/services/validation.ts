@@ -32,7 +32,7 @@ import { checkScriptBody, checkScriptLine } from '@shared/utils/script-text'
 import { uuid7 } from '@shared/utils/uuid7'
 import { DomainError } from './errors'
 
-export type ScriptTextResource = 'scene' | 'character' | 'location' | 'prop' | 'storyboard' | 'outline' | 'worldview' | 'note' | 'cover'
+type ScriptTextResource = 'scene' | 'character' | 'location' | 'prop' | 'storyboard' | 'outline' | 'worldview' | 'note' | 'cover'
 
 const NAME_REJECTION_ERROR: Record<ScriptNameRejection, 'SCRIPT_NAME_REQUIRED' | 'SCRIPT_NAME_TOO_LONG' | 'SCRIPT_NAME_SYMBOLS_ONLY'> = {
   'required': 'SCRIPT_NAME_REQUIRED',
@@ -106,7 +106,7 @@ function rejectionError(
     : new DomainError('SCRIPT_TEXT_REQUIRED', { resource, field })
 }
 
-export interface ScriptLineRule {
+interface ScriptLineRule {
   maxLength: number
   allowEmpty?: boolean
 }
@@ -127,7 +127,7 @@ export function assertScriptLine(
   return checked.value
 }
 
-export interface ScriptBodyRule {
+interface ScriptBodyRule {
   maxLength: number
 }
 

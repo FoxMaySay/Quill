@@ -11,7 +11,7 @@ import type { AppLocale } from '../types/app'
 import type { SkillCategory, SkillInvocation } from '../types/settings'
 import { getScriptAiPrompts } from '../ai/prompts'
 
-export interface SkillCatalogSeed {
+interface SkillCatalogSeed {
   catalogId: string
   name: string
   description: string
@@ -209,7 +209,7 @@ export const SKILL_TEMPLATES: SkillTemplateSeed[] = SKILL_CATALOG_SEEDS.slice(0,
   content: seed.content,
 }))
 
-export interface AiSkillSeed {
+interface AiSkillSeed {
   id: string
   name: string
   description: string

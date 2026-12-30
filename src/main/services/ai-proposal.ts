@@ -7,13 +7,13 @@
 import type { ScriptAiProposalMode, ScriptBlock } from '@shared/types'
 import { createScriptBlock } from '@shared/utils/script-blocks'
 
-export interface ScriptAiProposalApplyInput {
+interface ScriptAiProposalApplyInput {
   mode: ScriptAiProposalMode
   blocks: ScriptBlock[]
   targetBlockIds: string[]
 }
 
-export type ScriptAiProposalApplyResult
+type ScriptAiProposalApplyResult
   = | { ok: true, blocks: ScriptBlock[] }
     | { ok: false, reason: 'empty' | 'target-missing' }
 

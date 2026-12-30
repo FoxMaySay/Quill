@@ -75,7 +75,7 @@ export interface ScriptAiHistoryMessage {
   current?: boolean
 }
 
-export interface BuildAiTurnContextInput {
+interface BuildAiTurnContextInput {
   state: StoreFile
   scriptId: string
   sceneId: string
@@ -85,7 +85,7 @@ export interface BuildAiTurnContextInput {
   skillCatalog: SkillCatalogEntry[]
 }
 
-export interface BuiltAiTurnContext {
+interface BuiltAiTurnContext {
   messages: AiChatMessage[]
   manifest: ScriptAiContextDto
 }

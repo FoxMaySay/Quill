@@ -15,9 +15,9 @@ export const PANEL_WIDTH_LIMITS = {
   right: { fallback: 380, min: 300, max: 560 },
 } as const
 
-export type PanelSide = keyof typeof PANEL_WIDTH_LIMITS
+type PanelSide = keyof typeof PANEL_WIDTH_LIMITS
 
-export function clampPanelWidth(side: PanelSide, value: number): number {
+function clampPanelWidth(side: PanelSide, value: number): number {
   const limit = PANEL_WIDTH_LIMITS[side]
   return Math.round(Math.min(limit.max, Math.max(limit.min, value)))
 }

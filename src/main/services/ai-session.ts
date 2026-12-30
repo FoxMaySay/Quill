@@ -83,7 +83,7 @@ interface CompactionRow {
   created_at: string
 }
 
-export interface InsertCompactionInput {
+interface InsertCompactionInput {
   id: string
   conversationId: string
   throughMessageId: string
@@ -94,7 +94,7 @@ export interface InsertCompactionInput {
   createdAt: string
 }
 
-export interface InsertMessageInput {
+interface InsertMessageInput {
   id: string
   conversationId: string
   role: 'user' | 'assistant'

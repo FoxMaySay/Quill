@@ -24,14 +24,14 @@ const MAX_TITLE_CHARS = 60
 const MAX_PROPOSAL_BLOCKS = SCRIPT_SCENE_BLOCK_MAX_COUNT
 const MAX_BLOCK_CHARS = 2000
 
-export interface LegacyAiSkillSnapshot {
+interface LegacyAiSkillSnapshot {
   id: string
   label: string
   handle: string
   expanded: string
 }
 
-export interface LegacyAiProposal {
+interface LegacyAiProposal {
   id: string
   mode: ScriptAiProposalMode
   blocks: ScriptBlock[]
@@ -41,7 +41,7 @@ export interface LegacyAiProposal {
   applyId?: string
 }
 
-export interface LegacyAiMessage {
+interface LegacyAiMessage {
   id: string
   role: ScriptAiRole
   content: string
@@ -53,7 +53,7 @@ export interface LegacyAiMessage {
   errorKey?: string
 }
 
-export interface LegacyAiConversation {
+interface LegacyAiConversation {
   id: string
   title: string
   sceneId: string | null
@@ -62,7 +62,7 @@ export interface LegacyAiConversation {
   messages: LegacyAiMessage[]
 }
 
-export interface LegacyAiStore {
+interface LegacyAiStore {
   version: 1
   activeId: string | null
   conversations: LegacyAiConversation[]

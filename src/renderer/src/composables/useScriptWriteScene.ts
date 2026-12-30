@@ -15,7 +15,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-export interface ScriptWriteSceneState {
+interface ScriptWriteSceneState {
   scriptId: Ref<string>
   activeScene: ComputedRef<ScriptSceneSummaryDto | null>
   activeSceneNumber: ComputedRef<number>

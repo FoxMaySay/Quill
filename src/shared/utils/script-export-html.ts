@@ -26,12 +26,12 @@ const BLOCK_GLYPH: Partial<Record<ScriptBlockType, string>> = {
 
 const BLANK_MARKER: ReadonlySet<ScriptBlockType> = new Set<ScriptBlockType>(['character', 'dialogue'])
 
-export interface ScriptHtmlScene {
+interface ScriptHtmlScene {
   title: string
   blocks: ScriptBlock[]
 }
 
-export interface ScriptHtmlOptions {
+interface ScriptHtmlOptions {
   name: string
   scenes: ScriptHtmlScene[]
   watermark: string

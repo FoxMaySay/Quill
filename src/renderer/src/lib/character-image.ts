@@ -11,7 +11,7 @@ const PORTRAIT_SIZE = 512
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024
 const JPEG_QUALITIES = [0.86, 0.74, 0.6, 0.48] as const
 
-export type CharacterImageErrorCode = 'invalid-type' | 'source-too-large' | 'decode-failed' | 'encoded-too-large'
+type CharacterImageErrorCode = 'invalid-type' | 'source-too-large' | 'decode-failed' | 'encoded-too-large'
 
 export class CharacterImageError extends Error {
   readonly code: CharacterImageErrorCode

@@ -10,7 +10,7 @@ import type { InjectionKey, Ref } from 'vue'
 import { call } from '@renderer/lib/api'
 import { inject, provide, ref, watch } from 'vue'
 
-export interface ScriptDetailState {
+interface ScriptDetailState {
   scriptId: Ref<string>
   detail: Ref<ScriptDetailDto | null>
   loading: Ref<boolean>
